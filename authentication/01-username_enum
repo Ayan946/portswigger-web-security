@@ -1,0 +1,33 @@
+# Username Enumeration via Different Responses
+
+## Vulnerability
+**Username Enumeration**
+
+The application returns different responses for valid and invalid usernames during login. An attacker can exploit this behaviour to identify valid usernames.
+
+## Objective
+Identify a valid username and use password guessing to gain access to the account.
+
+## Exploitation
+
+1. Submit invalid login credentials and capture the `POST /login` request using Burp Suite.
+2. Send the request to **Burp Intruder** and configure a **Sniper** attack, placing the payload position on the `username` parameter.
+3. Load a candidate username wordlist and start the attack.
+4. Compare the response lengths and messages. Most responses return `Invalid username`, while one returns `Incorrect password`, revealing a valid username.
+5. Replace the username with the identified value and move the payload position to the `password` parameter.
+6. Load a candidate password wordlist and start another Sniper attack.
+7. Identify the password that produces a `302` redirect, indicating a successful login.
+8. Log in using the discovered credentials and access the account page to solve the lab.
+
+## Impact
+Attackers can enumerate valid usernames and subsequently perform targeted password brute-force attacks, potentially gaining unauthorized account access.
+
+## Remediation
+
+- Return generic authentication error messages regardless of whether the username or password is incorrect.
+- Implement rate limiting and progressive delays on login attempts.
+- Apply account lockout or additional verification mechanisms carefully.
+- Monitor and detect repeated authentication failures.
+
+## Key Takeaway
+Even small differences in authentication responses, such as error messages or response lengths, can expose valid usernames. Consistent responses and effective brute-force protection are essential for securing login functionality.
